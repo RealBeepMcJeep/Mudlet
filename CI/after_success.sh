@@ -1,6 +1,6 @@
 #!/bin/bash
 
-if { [ -n "$GITHUB_REPOSITORY" ] && [ "${GITHUB_REPOSITORY}" != "Mudlet/Mudlet" ]; } then
+if { [ -n "$GITHUB_REPOSITORY" ] && [ "${GITHUB_REPOSITORY}" != "Mudlet/Mudlet" ] && ! { [ "${GITHUB_REPOSITORY}" = "RealBeepMcJeep/Mudlet" ] && [ "${RUNNER_OS}" = "macOS" ]; }; } then
   exit 0
 fi
 
