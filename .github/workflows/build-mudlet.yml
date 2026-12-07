@@ -27,7 +27,7 @@ jobs:
   compile-mudlet:
     name: ${{matrix.buildname}}
     runs-on: ${{matrix.os}}
-    if: ${{ github.repository_owner == 'Mudlet' }}
+    if: ${{ github.repository_owner == 'Mudlet' || github.repository_owner == 'RealBeepMcJeep' }}
     env:
       LUA_VERSION: '5.1.5'
       CCACHE_MAXSIZE: ${{ matrix.ccache_maxsize || '500M' }}
@@ -562,7 +562,7 @@ jobs:
         path: ${{env.FOLDER_TO_UPLOAD}}
 
     - name: Submit to make.mudlet.org
-      if: env.UPLOAD_FILENAME
+      if: env.UPLOAD_FILENAME && github.repository_owner == 'Mudlet'
       # --fail-with-body: gha_queue.php reports refusals (e.g. a duplicate artifact name after a
       # job re-run) as a 4xx with the reason in the body, which plain curl would exit 0 on
       run: curl --fail-with-body --retry 5 -X POST "https://make.mudlet.org/snapshots/gha_queue.php?artifact_name=${{env.UPLOAD_FILENAME}}&unzip=1"
