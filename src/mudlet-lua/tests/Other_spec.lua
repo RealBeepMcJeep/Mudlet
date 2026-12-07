@@ -1,5 +1,11 @@
 describe("Tests Other.lua functions", function()
 
+  describe("Tests mudlet.supports", function()
+    it("tells scripts a link's tooltip can be rich text", function()
+      assert.is_true(mudlet.supports.richLinkTooltips)
+    end)
+  end)
+
   describe("Tests the functionality of sendAll", function()
     -- sendAll and the speedwalk family below drive the real send() function.
     -- Offline (the self-test profile is not connected) send() is a no-op on the

@@ -2029,8 +2029,16 @@ void TTextEdit::updateTextCursor(const QMouseEvent* event, int lineIndex, int tC
         // breaks the plain-text path used to give.
         // An empty string is how QToolTip is told to hide, so it has to
         // stay empty rather than becoming an empty document.
-        const QString tooltipText = tooltip.size() > commands.size() ? tooltip[0] : tooltip.join(QChar::LineFeed);
-        const QString tooltipMarkup = tooltipText.isEmpty() ? QString() : qsl("<html><body style='white-space:pre'>%1</body></html>").arg(tooltipText.toHtmlEscaped());
+        // Only a script's link may opt out, by starting its tooltip with the
+        // marker; <qt> keeps Qt from guessing that markup is plain text.
+        const QString tooltipText = mpBuffer->mLinkStore.tooltip(linkIndex);
+        QString tooltipMarkup;
+        if (mpBuffer->mLinkStore.richTooltip(linkIndex)) {
+            const QString richText = tooltipText.mid(TLinkStore::scmRichTooltipMarker.size());
+            tooltipMarkup = richText.isEmpty() ? QString() : qsl("<qt>%1</qt>").arg(richText);
+        } else if (!tooltipText.isEmpty()) {
+            tooltipMarkup = qsl("<html><body style='white-space:pre'>%1</body></html>").arg(tooltipText.toHtmlEscaped());
+        }
         QToolTip::showText(event->globalPosition().toPoint(), tooltipMarkup);
 
         // Update hover state for CSS pseudo-class support

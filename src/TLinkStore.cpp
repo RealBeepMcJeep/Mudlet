@@ -25,8 +25,9 @@
 #include "utils.h" // For qsl() macro
 
 #include <QSet>
+#include <QTextDocumentFragment>
 
-int TLinkStore::addLinks(const QStringList& links, const QStringList& hints, Host* pH, const QVector<int>& luaReference, const QString& expireName)
+int TLinkStore::addLinks(const QStringList& links, const QStringList& hints, Host* pH, const QVector<int>& luaReference, const QString& expireName, const bool fromScript)
 {
     if (++mLinkID > mMaxLinks) {
         mLinkID = 1;
@@ -49,6 +50,11 @@ int TLinkStore::addLinks(const QStringList& links, const QStringList& hints, Hos
     mLinkStore[mLinkID] = links;
     mHintStore[mLinkID] = hints;
     mReferenceStore[mLinkID] = luaReference;
+    if (fromScript) {
+        mScriptLinkIds.insert(mLinkID);
+    } else {
+        mScriptLinkIds.remove(mLinkID);
+    }
 
     // Store expire name if provided
     if (!expireName.isEmpty()) {
@@ -87,6 +93,7 @@ void TLinkStore::removeLinkById(int id, Host* pH)
     mLinkStore.remove(id);
     mHintStore.remove(id);
     mReferenceStore.remove(id);
+    mScriptLinkIds.remove(id);
 
     QString expireName = mExpireStore.value(id);
     if (!expireName.isEmpty()) {
@@ -95,6 +102,25 @@ void TLinkStore::removeLinkById(int id, Host* pH)
     }
 
     mStylingStore.remove(id);
+}
+
+QString TLinkStore::tooltip(const int id) const
+{
+    const QStringList hints = mHintStore.value(id);
+    return hints.size() > mLinkStore.value(id).size() ? hints.constFirst() : hints.join(QChar::LineFeed);
+}
+
+bool TLinkStore::richTooltip(const int id) const
+{
+    return mScriptLinkIds.contains(id) && tooltip(id).startsWith(scmRichTooltipMarker);
+}
+
+QString TLinkStore::tooltipText(const int id) const
+{
+    if (!richTooltip(id)) {
+        return tooltip(id);
+    }
+    return QTextDocumentFragment::fromHtml(tooltip(id).mid(scmRichTooltipMarker.size())).toPlainText();
 }
 
 void TLinkStore::expireLinks(const QString& expireName, Host* pH)

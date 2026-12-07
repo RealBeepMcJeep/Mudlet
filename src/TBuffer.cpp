@@ -1054,7 +1054,7 @@ int TBuffer::getLastLineNumber()
 
 void TBuffer::addLink(bool trigMode, const QString& text, QStringList& command, QStringList& hint, const TChar& format, const QVector<int>& luaReference)
 {
-    const int id = addLinkToStore(command, hint, luaReference);
+    const int id = addLinkToStore(command, hint, luaReference, QString(), -1, true);
 
     if (!trigMode) {
         append(text, 0, text.length(), format.foreground(), format.background(), format.mFlags, id);
@@ -1063,7 +1063,7 @@ void TBuffer::addLink(bool trigMode, const QString& text, QStringList& command, 
     }
 }
 
-int TBuffer::addLinkToStore(const QStringList& links, const QStringList& hints, const QVector<int>& luaReference, const QString& expireName, const int line)
+int TBuffer::addLinkToStore(const QStringList& links, const QStringList& hints, const QVector<int>& luaReference, const QString& expireName, const int line, const bool fromScript)
 {
     // The store recycles ids, so a link removed since the last sweep would hand
     // its visited, spoiler and interaction state to the one that takes its id
@@ -1075,7 +1075,7 @@ int TBuffer::addLinkToStore(const QStringList& links, const QStringList& hints, 
             mLinkIdsRemovedSinceSweep.remove(nextId);
         }
     }
-    const int id = mLinkStore.addLinks(links, hints, mpHost, luaReference, expireName);
+    const int id = mLinkStore.addLinks(links, hints, mpHost, luaReference, expireName, fromScript);
     mLinkIdIssuedAtLine.insert(id, mLinesRemovedTotal + (line < 0 ? static_cast<int>(buffer.size()) - 1 : line));
     return id;
 }
@@ -5608,7 +5608,12 @@ int TBuffer::remapLinkId(const TLinkStore& sourceLinkStore, const int sourceLink
         luaReference.append(mpHost && sourceReference > 0 ? mpHost->mLuaInterpreter.duplicateLuaRegistryIndex(sourceReference) : 0);
     }
 
-    destLinkId = addLinkToStore(sourceLinkStore.getLinksConst(sourceLinkId), sourceLinkStore.getHintsConst(sourceLinkId), luaReference, sourceLinkStore.getExpireName(sourceLinkId), line);
+    destLinkId = addLinkToStore(sourceLinkStore.getLinksConst(sourceLinkId),
+                                sourceLinkStore.getHintsConst(sourceLinkId),
+                                luaReference,
+                                sourceLinkStore.getExpireName(sourceLinkId),
+                                line,
+                                sourceLinkStore.fromScript(sourceLinkId));
     if (sourceLinkStore.hasStyling(sourceLinkId)) {
         mLinkStore.setStyling(destLinkId, sourceLinkStore.getStyling(sourceLinkId));
     }
@@ -7197,7 +7202,7 @@ bool TBuffer::applyLink(const QPoint& P_begin, const QPoint& P_end, const QStrin
                     }
                 }
                 if (linkID == 0) {
-                    linkID = addLinkToStore(linkFunction, linkHint, luaReference, QString(), y1);
+                    linkID = addLinkToStore(linkFunction, linkHint, luaReference, QString(), y1, true);
                 }
                 TChar& c = buffer.at(y).at(x++);
                 if (c.mLinkIndex && c.mLinkIndex != linkID) {
@@ -9671,13 +9676,14 @@ QString TBuffer::getLinkTooltip(int linkIndex) const
     // When hints outnumber commands by one, the extra leading hint is the tooltip/title (not a menu item)
     const QStringList hints = mLinkStore.getHintsConst(linkIndex);
     const QStringList commands = mLinkStore.getLinksConst(linkIndex);
+    // In both cases the first hint is the whole of the store's tooltip(), so tooltipText() reads it without markup
     if (hints.size() > commands.size() && !hints.isEmpty()) {
-        return hints.first();
+        return mLinkStore.tooltipText(linkIndex);
     }
 
     // If there's exactly one hint, use it
     if (hints.size() == 1 && !hints.first().isEmpty()) {
-        return hints.first();
+        return mLinkStore.tooltipText(linkIndex);
     }
 
     return QString();

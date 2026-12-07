@@ -7,7 +7,8 @@ mudlet.supports = {
   coroutines = true,
   mmcp = true,
   namedPatterns = true,
-  osVersion = true
+  osVersion = true,
+  richLinkTooltips = true
 }
 
 -- enforce uniform locale so scripts don't get

@@ -42,14 +42,23 @@ public:
     : mMaxLinks(maxLinks)
     {}
 
-    int addLinks(const QStringList& links, const QStringList& hints, Host* pH = nullptr, const QVector<int>& luaReference = QVector<int>(), const QString& expireName = QString());
+    int
+    addLinks(const QStringList& links, const QStringList& hints, Host* pH = nullptr, const QVector<int>& luaReference = QVector<int>(), const QString& expireName = QString(), bool fromScript = false);
 
     QStringList& getLinks(int id) { return mLinkStore[id]; }
     QStringList& getHints(int id) { return mHintStore[id]; }
     QStringList getLinksConst(int id) const { return mLinkStore.value(id); }
     QStringList getHintsConst(int id) const { return mHintStore.value(id); }
     QVector<int> getReference(int id) const { return mReferenceStore.value(id); }
-    
+    QString tooltip(int id) const;
+
+    // A script opts its link's tooltip into Qt rich text by starting it with this; a game's tooltip is only ever shown as text
+    inline static const QString scmRichTooltipMarker = QStringLiteral("<!--rich-->");
+    bool fromScript(int id) const { return mScriptLinkIds.contains(id); }
+    bool richTooltip(int id) const;
+    // The tooltip as words: a rich one without its markup, for screen readers and frontends that show plain text
+    QString tooltipText(int id) const;
+
     // EXPIRE tag support - manage link expiry by name
     void expireLinks(const QString& expireName, Host* pH = nullptr);
     QString getExpireName(int id) const { return mExpireStore.value(id); }
@@ -87,6 +96,7 @@ private:
     QMap<int, QVector<int>> mReferenceStore;
     QMap<int, Mudlet::HyperlinkStyling> mStylingStore;
     QMap<int, QString> mExpireStore;
+    QSet<int> mScriptLinkIds;
     QMultiHash<QString, int> mExpireToLinks;
     
     QMultiHash<QPair<QString, QString>, int> mSelectionGroupIndex;
