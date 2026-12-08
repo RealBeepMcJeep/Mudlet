@@ -91,7 +91,9 @@ bool TMxpMudlet::getLink(int id, QStringList** links, QStringList** hints)
 {
     // A tag still open when its id came round again must not rewrite the script's link that now has it
     if (getLinkStore().fromScript(id)) {
-        return false;
+        *links = nullptr;
+        *hints = nullptr;
+        return true;
     }
     *links = &getLinkStore().getLinks(id);
     *hints = &getLinkStore().getHints(id);
