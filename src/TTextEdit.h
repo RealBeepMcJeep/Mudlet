@@ -160,6 +160,7 @@ public:
     friend class BlinkRowRepaintTest;
     friend class PipelineBenchmark;
     friend class NawsWidthReportTest;
+    friend class RichLinkTooltipTest;
     static bool shouldRegisterBlinkClient(bool enableBlinkText, bool hasBlinkingContentInRedrawnRegion, bool isBlinkClientRegistered, bool reusedCachedScreenContent);
     static QSize smallestEnclosingSurfaceSize(int screenWidth, int fontWidth, int pixmapHeight, qreal devicePixelRatio);
 

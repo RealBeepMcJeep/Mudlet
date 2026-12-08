@@ -264,6 +264,56 @@ private slots:
         QVERIFY(store.getLinkIdsByGroupValue("weapons", "sword").isEmpty());
     }
 
+    void testRichTooltipNeedsAScriptsLink()
+    {
+        TLinkStore store(10);
+        const int scriptId = store.addLinks({"look"}, {"<!--rich--><b>a</b>"}, nullptr, {}, QString(), true);
+        const int gameId = store.addLinks({"look"}, {"<!--rich--><b>a</b>"});
+        const int unmarkedId = store.addLinks({"look"}, {"<b>a</b>"}, nullptr, {}, QString(), true);
+        QVERIFY(store.richTooltip(scriptId));
+        QVERIFY(!store.richTooltip(gameId));
+        QVERIFY(!store.richTooltip(unmarkedId));
+        QCOMPARE(store.tooltipText(gameId), QStringLiteral("<!--rich--><b>a</b>"));
+    }
+
+    void testRecycledIdForgetsItWasAScriptsLink()
+    {
+        TLinkStore store(1);
+        const int scriptId = store.addLinks({"look"}, {"<!--rich--><b>a</b>"}, nullptr, {}, QString(), true);
+        QVERIFY(store.richTooltip(scriptId));
+        const int gameId = store.addLinks({"look"}, {"<!--rich--><b>b</b>"});
+        QCOMPARE(gameId, scriptId);
+        QVERIFY(!store.richTooltip(gameId));
+    }
+
+    void testRemovedLinkForgetsItWasAScriptsLink()
+    {
+        TLinkStore store(10);
+        const int id = store.addLinks({"look"}, {"<!--rich--><b>a</b>"}, nullptr, {}, QString(), true);
+        store.removeUnreferencedLinks({}, nullptr);
+        QVERIFY(!store.fromScript(id));
+    }
+
+    // With a hint per command the hints are the menu's labels, not a tooltip
+    void testPopupTooltipIsRichOnlyWhenItIsItsOwnHint()
+    {
+        TLinkStore store(10);
+        const int ownTooltipId = store.addLinks({"look", "score"}, {"<!--rich--><b>tip</b>", "Look", "Score"}, nullptr, {}, QString(), true);
+        const int labelsOnlyId = store.addLinks({"look", "score"}, {"<!--rich--><b>Look</b>", "Score"}, nullptr, {}, QString(), true);
+        const int oneLabelId = store.addLinks({"look", "score"}, {"<!--rich--><b>Look</b>"}, nullptr, {}, QString(), true);
+        QVERIFY(store.richTooltip(ownTooltipId));
+        QCOMPARE(store.tooltipText(ownTooltipId), QStringLiteral("tip"));
+        QVERIFY(!store.richTooltip(labelsOnlyId));
+        QVERIFY(!store.richTooltip(oneLabelId));
+    }
+
+    void testTooltipTextIsTheWordsOfARichTooltip()
+    {
+        TLinkStore store(10);
+        const int id = store.addLinks({"look"}, {"<!--rich--> <img src=':/icons/mudlet.png'><b>Elder</b> wyrm "}, nullptr, {}, QString(), true);
+        QCOMPARE(store.tooltipText(id), QStringLiteral("Elder wyrm"));
+    }
+
     void cleanupTestCase() {}
 };
 

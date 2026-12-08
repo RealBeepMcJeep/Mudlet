@@ -25,8 +25,9 @@
 #include "utils.h" // For qsl() macro
 
 #include <QSet>
+#include <QTextDocumentFragment>
 
-int TLinkStore::addLinks(const QStringList& links, const QStringList& hints, Host* pH, const QVector<int>& luaReference, const QString& expireName)
+int TLinkStore::addLinks(const QStringList& links, const QStringList& hints, Host* pH, const QVector<int>& luaReference, const QString& expireName, const bool fromScript)
 {
     if (++mLinkID > mMaxLinks) {
         mLinkID = 1;
@@ -50,6 +51,11 @@ int TLinkStore::addLinks(const QStringList& links, const QStringList& hints, Hos
     mLinkStore[mLinkID] = links;
     mHintStore[mLinkID] = hints;
     mReferenceStore[mLinkID] = luaReference;
+    if (fromScript) {
+        mScriptLinkIds.insert(mLinkID);
+    } else {
+        mScriptLinkIds.remove(mLinkID);
+    }
 
     // Store expire name if provided
     if (!expireName.isEmpty()) {
@@ -98,6 +104,7 @@ void TLinkStore::removeLinkById(int id, Host* pH)
     mLinkStore.remove(id);
     mHintStore.remove(id);
     mReferenceStore.remove(id);
+    mScriptLinkIds.remove(id);
 
     QString expireName = mExpireStore.value(id);
     if (!expireName.isEmpty()) {
@@ -112,6 +119,28 @@ QString TLinkStore::tooltip(const int id) const
 {
     const QStringList hints = mHintStore.value(id);
     return hints.size() > mLinkStore.value(id).size() ? hints.constFirst() : hints.join(QChar::LineFeed);
+}
+
+bool TLinkStore::richTooltip(const int id) const
+{
+    if (!mScriptLinkIds.contains(id)) {
+        return false;
+    }
+    const QStringList hints = mHintStore.value(id);
+    const qsizetype commands = mLinkStore.value(id).size();
+    // Where the hints are also a menu's labels the tooltip is all of them
+    // joined, which no script wrote as one piece of markup
+    const bool ownTooltip = hints.size() > commands || (hints.size() == 1 && commands <= 1);
+    return ownTooltip && hints.constFirst().startsWith(scmRichTooltipMarker);
+}
+
+QString TLinkStore::tooltipText(const int id) const
+{
+    if (!richTooltip(id)) {
+        return tooltip(id);
+    }
+    // An image comes out as U+FFFC, which has nothing to say
+    return QTextDocumentFragment::fromHtml(mHintStore.value(id).constFirst().mid(scmRichTooltipMarker.size())).toPlainText().remove(QChar::ObjectReplacementCharacter).trimmed();
 }
 
 bool TLinkStore::opensMenu(const int id) const

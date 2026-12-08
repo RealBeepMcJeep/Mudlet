@@ -182,9 +182,18 @@ if false then
   --- @param windowName optional window name
   --- @param text to display in the echo. Same as a normal echo().
   --- @param command lua code to do when the link is clicked.
-  --- @param hint text for the tooltip to be displayed when the mouse is over the link.
+  --- @param hint text for the tooltip to be displayed when the mouse is over the link. Start it with &lt;!--rich--&gt; to
+  --- have the rest shown as rich text (HTML) - when mudlet.supports.richLinkTooltips is true. Escape any text from the
+  --- game that goes into it. The same works for the hints of the other link and popup functions, where for a popup
+  --- it applies only to an extra first hint given as its tooltip.
   --- @param useCurrentFormat true/false - controls whenever the current text formatting (colors, underline, bold, etc)
   --- should be used, or the default link format.
+  ---
+  --- @usage Following will show a link with a bold tooltip where Mudlet supports it, and plain text elsewhere.
+  ---   <pre>
+  ---   local hint = mudlet.supports.richLinkTooltips and "&lt;!--rich--&gt;&lt;b&gt;click&lt;/b&gt; me now" or "click me now"
+  ---   echoLink("hi", [[echo("hey bub!")]], hint)
+  ---   </pre>
   ---
   --- @see setLink
   --- @see insertLink

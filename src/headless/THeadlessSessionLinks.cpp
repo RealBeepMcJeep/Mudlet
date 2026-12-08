@@ -47,7 +47,7 @@ std::optional<THeadlessSession::Link> THeadlessSession::windowLink(const QString
     const TLinkStore& store = buffer.mLinkStore;
     const Mudlet::HyperlinkStyling styling = buffer.getEffectiveHyperlinkStyling(id);
     Link link;
-    link.tooltip = store.tooltip(id);
+    link.tooltip = store.tooltipText(id);
     link.menu = store.opensMenu(id);
     link.menuTitle = styling.menuTitle;
     for (const TLinkStore::MenuItem& item : store.menuItems(id)) {

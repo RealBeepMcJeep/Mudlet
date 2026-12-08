@@ -272,6 +272,20 @@ private slots:
         QVERIFY(session.shutdown(false));
     }
 
+    void test_aRichTooltipIsGivenAsItsWords()
+    {
+        const QString name = qsl("Headless Rich Tooltip");
+        QVERIFY(writeProfile(name, qsl(R"lua(tempRegexTrigger("^headless rich$", [[echoLink(" r", "", "<!--rich--><b>Elder</b> wyrm")]]))lua")));
+        THeadlessSession session;
+        QCOMPARE(session.start({.profile = name, .connect = false}), THeadlessSession::StartResult::started);
+        QSignalSpy shown(&session, &THeadlessSession::lineShown);
+        QVERIFY(session.runLua(feed(qsl("headless rich"))));
+        const std::optional<THeadlessSession::Link> link = session.link(lastLinkOf(shown, qsl("headless rich r")));
+        QVERIFY(link);
+        QCOMPARE(link->tooltip, qsl("Elder wyrm"));
+        QVERIFY(session.shutdown(false));
+    }
+
     void test_aPopupsItemsAreAsItsMenuListsThem()
     {
         const QString name = qsl("Headless Popup Details");
