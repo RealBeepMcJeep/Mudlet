@@ -112,7 +112,15 @@ QString TLinkStore::tooltip(const int id) const
 
 bool TLinkStore::richTooltip(const int id) const
 {
-    return mScriptLinkIds.contains(id) && tooltip(id).startsWith(scmRichTooltipMarker);
+    if (!mScriptLinkIds.contains(id)) {
+        return false;
+    }
+    const QStringList hints = mHintStore.value(id);
+    const qsizetype commands = mLinkStore.value(id).size();
+    // Where the hints are also a menu's labels the tooltip is all of them
+    // joined, which no script wrote as one piece of markup
+    const bool ownTooltip = hints.size() > commands || (hints.size() == 1 && commands <= 1);
+    return ownTooltip && hints.constFirst().startsWith(scmRichTooltipMarker);
 }
 
 QString TLinkStore::tooltipText(const int id) const
@@ -120,7 +128,8 @@ QString TLinkStore::tooltipText(const int id) const
     if (!richTooltip(id)) {
         return tooltip(id);
     }
-    return QTextDocumentFragment::fromHtml(tooltip(id).mid(scmRichTooltipMarker.size())).toPlainText();
+    // An image comes out as U+FFFC, which has nothing to say
+    return QTextDocumentFragment::fromHtml(mHintStore.value(id).constFirst().mid(scmRichTooltipMarker.size())).toPlainText().remove(QChar::ObjectReplacementCharacter).trimmed();
 }
 
 void TLinkStore::expireLinks(const QString& expireName, Host* pH)

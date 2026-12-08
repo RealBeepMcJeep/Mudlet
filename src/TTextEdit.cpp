@@ -2035,7 +2035,7 @@ void TTextEdit::updateTextCursor(const QMouseEvent* event, int lineIndex, int tC
         QString tooltipMarkup;
         if (mpBuffer->mLinkStore.richTooltip(linkIndex)) {
             const QString richText = tooltipText.mid(TLinkStore::scmRichTooltipMarker.size());
-            tooltipMarkup = richText.isEmpty() ? QString() : qsl("<qt>%1</qt>").arg(richText);
+            tooltipMarkup = richText.trimmed().isEmpty() ? QString() : qsl("<qt>%1</qt>").arg(richText);
         } else if (!tooltipText.isEmpty()) {
             tooltipMarkup = qsl("<html><body style='white-space:pre'>%1</body></html>").arg(tooltipText.toHtmlEscaped());
         }
