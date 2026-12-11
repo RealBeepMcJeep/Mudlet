@@ -948,6 +948,7 @@ void dlgProfilePreferences::buildShell()
 
     auto* pCard_systemIntegration = createCard(qsl("card_systemIntegration"));
     moveIntoCard(pCard_systemIntegration, {telnetHandlerEnabled});
+    pCard_systemIntegration->layout()->addWidget(makeFlowRow(pCard_systemIntegration, qsl("settingsGeneralRow_commandLinkSubmitKey"), {label_commandLinkSubmitKey, lineEdit_commandLinkSubmitKey}));
     pCard_systemIntegration->layout()->addWidget(makeFlowRow(pCard_systemIntegration, qsl("settingsGeneralRow_showIconsOnMenus"), {label_showIconsOnMenus, comboBox_showIconsOnMenus}));
     buildMigrationBanner();
     QList<QWidget*> generalCards{groupBox_miscellaneous, groupBox_encoding, groupBox_logOptions, groupbox_searchEngineSelection, groupBox_updates, pCard_systemIntegration};
@@ -4987,6 +4988,7 @@ void dlgProfilePreferences::populateApplicationSettings()
         const QSignalBlocker blocker(telnetHandlerEnabled);
         telnetHandlerEnabled->setChecked(MudletApp::getQSettings()->value("telnetHandlerEnabled", false).toBool());
     }
+    lineEdit_commandLinkSubmitKey->setText(MudletApp::getQSettings()->value(qsl("commandLinkSubmitKey")).toString());
     {
         const QSignalBlocker blocker(checkBox_monospacedFontsOnly);
         checkBox_monospacedFontsOnly->setChecked(MudletApp::getQSettings()->value(qsl("showOnlyMonospacedFonts"), false).toBool());
@@ -8383,6 +8385,9 @@ void dlgProfilePreferences::applyAll()
         if (settings->value("telnetHandlerEnabled", false).toBool() != telnetHandlerEnabled->isChecked()) {
             settings->setValue("telnetHandlerEnabled", telnetHandlerEnabled->isChecked());
         }
+    }
+    if (mSnapshot.dirty(lineEdit_commandLinkSubmitKey)) {
+        MudletApp::getQSettings()->setValue(qsl("commandLinkSubmitKey"), lineEdit_commandLinkSubmitKey->text().trimmed());
     }
     if (mSnapshot.dirty(checkBox_monospacedFontsOnly)) {
         QSettings* settings = MudletApp::getQSettings();

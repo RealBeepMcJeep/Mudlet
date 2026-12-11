@@ -134,6 +134,7 @@ set(UNIT_TESTS
     TEntityResolverTest
     TEntityHandlerTest
     LuaLiteralTest
+    CommandLinkUriTest
     UntrustedTextTest
     TLinkStoreTest
     TMxpTagParserTest

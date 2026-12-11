@@ -18,6 +18,7 @@
  ***************************************************************************/
 
 #include "FileOpenHandler.h"
+#include "CommandLinkUri.h"
 #include "MudletInstanceCoordinator.h"
 #include "mudlet.h"
 
@@ -45,8 +46,13 @@ bool FileOpenHandler::eventFilter(QObject* obj, QEvent* event)
             return false;
         }
 
-        // Check for Telnet URI
         const QUrl url = openEvent->url();
+        if (CommandLinkUri::isCommandLinkUri(url.toString())) {
+            mudlet::self()->handleCommandLink(url.toString(QUrl::FullyEncoded));
+            return true;
+        }
+
+        // Check for Telnet URI
         if (!url.isEmpty() && (url.scheme().compare(qsl("telnet"), Qt::CaseInsensitive) == 0 || url.scheme().compare(qsl("telnets"), Qt::CaseInsensitive) == 0)) {
             mudlet::self()->handleTelnetUri(url.toString());
             return true;

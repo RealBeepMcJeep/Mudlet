@@ -378,6 +378,7 @@ public:
 
     // Telnet URI handling
     void handleTelnetUri(const QString& uri) override;
+    void handleCommandLink(const QString& uri) override;
     void connectFromGameLink(const QString& uri) override;
     // Answers the question connectFromGameLink() asks, in place of the dialog; set by tests
     std::function<bool(const QString& question)> mConfirmGameLink;

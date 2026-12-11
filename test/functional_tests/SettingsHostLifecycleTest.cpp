@@ -267,6 +267,25 @@ private slots:
         QVERIFY2(!stored, "unticking the telnet:// handler option with no profile open was not saved");
     }
 
+    // So is the key a mudlet:// link needs to send its command by itself
+    void test_theCommandLinkKeyWorksWithNoProfile()
+    {
+        MudletApp::getQSettings()->setValue(qsl("commandLinkSubmitKey"), qsl("first key"));
+        openPreferences(mpPreferences, nullptr);
+        QVERIFY2(mpPreferences->lineEdit_commandLinkSubmitKey->isEnabled(), "the mudlet:// link key is not a profile setting and must stay usable");
+        QCOMPARE(mpPreferences->lineEdit_commandLinkSubmitKey->text(), qsl("first key"));
+
+        QSignalSpy applySpy(mpPreferences, &dlgProfilePreferences::signal_preferencesSaved);
+        mpPreferences->lineEdit_commandLinkSubmitKey->setText(qsl(" second key "));
+        emit mpPreferences->lineEdit_commandLinkSubmitKey->editingFinished();
+        const bool applied = TestSettings::waitForApply(applySpy);
+        const QString stored = MudletApp::getQSettings()->value(qsl("commandLinkSubmitKey")).toString();
+        MudletApp::getQSettings()->remove(qsl("commandLinkSubmitKey"));
+
+        QVERIFY2(applied, "the debounce never wrote the settings back");
+        QCOMPARE(stored, qsl("second key"));
+    }
+
     // So is whether Alt on its own moves focus to the menu bar, and a screen
     // reader user whose reader goes undetected needs it before any profile is open
     void test_theAltKeyMenuBarOptionWorksWithNoProfile()
