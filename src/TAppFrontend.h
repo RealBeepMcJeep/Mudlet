@@ -45,6 +45,8 @@ public:
     virtual void showOptionsDialog(const QString& tab, Host* pHost) = 0;
     virtual void showConnectionDialog() = 0;
     virtual void handleTelnetUri(const QString& uri) = 0;
+    // A mudlet://command link another app opened: puts its command on a command line, or sends it with the player's key
+    virtual void handleCommandLink(const QString& uri) = 0;
     // Only the profile in the active tab drives the menu's checkbox.
     virtual void setCompactInputLineChecked(Host* pHost, bool checked) = 0;
     virtual void armForceClose() = 0;

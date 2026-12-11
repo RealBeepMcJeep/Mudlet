@@ -44,6 +44,7 @@ endif()
 set(mudlet_SRCS
     ActionUnit.cpp
     AliasUnit.cpp
+    CommandLinkUri.cpp
     CredentialManager.cpp
     ctelnet.cpp
     DioramaLayout.cpp
@@ -342,6 +343,7 @@ set(mudlet_HDRS
     ../3rdparty/kdtoolbox/singleshot_connect/singleshot_connect.h
     ActionUnit.h
     AliasUnit.h
+    CommandLinkUri.h
     CredentialManager.h
     ctelnet.h
     DioramaLayout.h

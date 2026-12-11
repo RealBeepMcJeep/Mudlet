@@ -30,6 +30,7 @@
 #undef nil
 #endif
 
+#include "CommandLinkUri.h"
 #include "HostManager.h"
 #include "MudletApp.h"
 #include "mudlet.h"
@@ -851,6 +852,15 @@ int main(int argc, char* argv[])
                 // If forwarding failed, continue to start this instance
                 qDebug() << "main: Failed to forward URI, starting new instance";
             }
+        } else if (CommandLinkUri::isCommandLinkUri(firstArg)) {
+            // Only a Mudlet already running has a profile open to take the command. The hand-over a telnet:// link
+            // uses carries this link as well.
+            if (!firstInstanceOfMudlet) {
+                instanceCoordinator->queueTelnetUri(firstArg);
+                if (instanceCoordinator->forwardTelnetUriToRunningInstance()) {
+                    return 0;
+                }
+            }
         } else {
             // It's a package file
             const QString absPath = QDir(firstArg).absolutePath();
@@ -1101,6 +1111,10 @@ int main(int argc, char* argv[])
     settings.setValue(".mpackage", "MudletPackage");
     settings.setValue("MudletPackage/.", "Mudlet Package");
     settings.setValue("MudletPackage/shell/open/command/.", "mudlet %1");
+    // No other application claims mudlet:// links, so unlike telnet:// they need no asking
+    settings.setValue("mudlet/.", "URL:Mudlet Command Link");
+    settings.setValue("mudlet/URL Protocol", "");
+    settings.setValue("mudlet/shell/open/command/.", QString("\"%1\" \"%2\"").arg(QCoreApplication::applicationFilePath().replace('/', '\\'), "%1"));
 #endif
 
     // Check if we should register Mudlet as the telnet:// protocol handler
@@ -1267,7 +1281,7 @@ int main(int argc, char* argv[])
                     out << "Name=Mudlet\n";
                     out << "Exec=\"" << exePath << "\" %u\n";
                     out << "Type=Application\n";
-                    out << "MimeType=x-scheme-handler/telnet;x-scheme-handler/telnets;\n";
+                    out << "MimeType=x-scheme-handler/telnet;x-scheme-handler/telnets;x-scheme-handler/mudlet;\n";
                     out << "Icon=mudlet\n";
                     out << "NoDisplay=false\n";
                     desktopFile.close();

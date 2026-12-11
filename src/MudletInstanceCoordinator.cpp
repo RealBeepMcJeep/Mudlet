@@ -20,6 +20,7 @@
 
 #include "MudletInstanceCoordinator.h"
 #include "Host.h"
+#include "CommandLinkUri.h"
 #include "TAppFrontend.h"
 #include <QLocalSocket>
 #include <chrono>
@@ -120,7 +121,11 @@ void MudletInstanceCoordinator::handleReadyRead()
             const QString uri = message.mid(11);
 
             QTimer::singleShot(0ms, this, [uri]() {
-                TAppFrontend::instance()->handleTelnetUri(uri);
+                if (CommandLinkUri::isCommandLinkUri(uri)) {
+                    TAppFrontend::instance()->handleCommandLink(uri);
+                } else {
+                    TAppFrontend::instance()->handleTelnetUri(uri);
+                }
             });
         } else {
             QMutexLocker locker(&mMutex);

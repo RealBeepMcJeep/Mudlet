@@ -61,6 +61,7 @@
 #include "TSpellChecker.h"
 #include "TTabBar.h"
 #include "TUiTour.h"
+#include "CommandLinkUri.h"
 
 #include "dlgAboutDialog.h"
 #include "dlgComposer.h"
@@ -6800,6 +6801,36 @@ void mudlet::handleTelnetUri(const QString& uri)
 
     // Reset flag after telnet:// or telnets:// URI processing is complete
     mProcessingTelnetUri = false;
+}
+
+void mudlet::handleCommandLink(const QString& uri)
+{
+    // The link may hold the player's key, so neither it nor its command is logged
+    const auto link = CommandLinkUri::parse(uri, MudletApp::getQSettings()->value(qsl("commandLinkSubmitKey")).toString());
+    if (!link) {
+        qWarning() << "mudlet::handleCommandLink() - not a command link Mudlet can use";
+        return;
+    }
+
+    Host* pHost = link->profile.isEmpty() ? getActiveHost() : mHostManager.getHost(link->profile);
+    if (!pHost) {
+        qWarning() << "mudlet::handleCommandLink() - no open profile to take the command";
+        return;
+    }
+
+    if (link->submit) {
+        pHost->send(link->command);
+        return;
+    }
+
+    // Left for the player to read and send, so their profile is brought to the front
+    if (!link->profile.isEmpty()) {
+        setActiveProfileTab(link->profile);
+    }
+    setWindowState(windowState() & ~Qt::WindowMinimized);
+    raise();
+    activateWindow();
+    pHost->consoleFrontend()->replaceCommandLineText(qsl("main"), link->command);
 }
 
 

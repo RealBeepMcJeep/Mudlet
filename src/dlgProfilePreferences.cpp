@@ -814,7 +814,7 @@ void dlgProfilePreferences::buildShell()
     reflowWideCards();
 
     auto* pCard_systemIntegration = createCard(qsl("card_systemIntegration"));
-    moveIntoCard(pCard_systemIntegration, {telnetHandlerEnabled, checkBox_showIconsOnMenus});
+    moveIntoCard(pCard_systemIntegration, {telnetHandlerEnabled, label_commandLinkSubmitKey, lineEdit_commandLinkSubmitKey, checkBox_showIconsOnMenus});
     buildMigrationBanner();
     QList<QWidget*> generalCards{groupBox_miscellaneous, groupBox_encoding, groupBox_logOptions, groupbox_searchEngineSelection, groupBox_updates, pCard_systemIntegration};
 #ifdef INCLUDE_MCPSERVER
@@ -4176,6 +4176,7 @@ void dlgProfilePreferences::populateApplicationSettings()
         const QSignalBlocker blocker(telnetHandlerEnabled);
         telnetHandlerEnabled->setChecked(MudletApp::getQSettings()->value("telnetHandlerEnabled", false).toBool());
     }
+    lineEdit_commandLinkSubmitKey->setText(MudletApp::getQSettings()->value(qsl("commandLinkSubmitKey")).toString());
     populateTriggerMatchPoolSettings();
     {
         // The one setting here that lives in its own QSettings group rather than
@@ -7470,6 +7471,9 @@ void dlgProfilePreferences::applyAll()
         if (settings->value("telnetHandlerEnabled", false).toBool() != telnetHandlerEnabled->isChecked()) {
             settings->setValue("telnetHandlerEnabled", telnetHandlerEnabled->isChecked());
         }
+    }
+    if (mSnapshot.dirty(lineEdit_commandLinkSubmitKey)) {
+        MudletApp::getQSettings()->setValue(qsl("commandLinkSubmitKey"), lineEdit_commandLinkSubmitKey->text().trimmed());
     }
     applyTriggerMatchPoolSettings();
 

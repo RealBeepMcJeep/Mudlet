@@ -333,6 +333,7 @@ public:
 
     // Telnet URI handling
     void handleTelnetUri(const QString& uri) override;
+    void handleCommandLink(const QString& uri) override;
 
     enums::Appearance mAppearance = enums::Appearance::systemSetting;
     // 1 (of 2) needed to work around a (Windows/MacOs specific QStyleFactory)
